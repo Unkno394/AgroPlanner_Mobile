@@ -1,8 +1,8 @@
-// hooks/useOfflineMaps.ts
+
 import { useState, useCallback } from "react";
 import { OfflineTileService, TileRegion, DownloadProgress } from "../services/OfflineTileService";
 
-// Создаем экземпляр сервиса
+
 const tileService = new OfflineTileService();
 
 export const useOfflineMaps = () => {
@@ -23,7 +23,7 @@ export const useOfflineMaps = () => {
       maxZoom: 16, 
       sizeMB: 8 
     },
-    // Центральный федеральный округ
+
     { 
       id: "tula", 
       name: "Тульская область", 
@@ -387,7 +387,6 @@ export const useOfflineMaps = () => {
   const [downloadingRegion, setDownloadingRegion] = useState<string | null>(null);
   const [downloadProgress, setDownloadProgress] = useState<DownloadProgress | null>(null);
 
-  // Группировка регионов по федеральным округам
   const regionCategories = {
     central: ["moscow", "tula", "kaluga", "ryazan", "vladimir", "yaroslavl", "tver", "smolensk", "bryansk", "kursk", "belgorod", "voronezh", "lipetsk", "tambov", "orenburg"],
     southern: ["krasnodar", "rostov", "volgograd", "astrakhan", "sochi", "crimea"],
@@ -443,10 +442,10 @@ export const useOfflineMaps = () => {
   const isDownloaded = useCallback(async (regionId: string): Promise<boolean> => {
     try {
       const exists = await tileService.exists(regionId);
-      console.log(`🔍 Check if region ${regionId} exists: ${exists}`);
+      console.log(` Check if region ${regionId} exists: ${exists}`);
       return exists;
     } catch (error) {
-      console.error(`❌ Error checking region ${regionId}:`, error);
+      console.error(`Error checking region ${regionId}:`, error);
       return false;
     }
   }, []);
@@ -461,7 +460,6 @@ export const useOfflineMaps = () => {
     return downloaded;
   }, [regions, isDownloaded]);
 
-  // Скачать несколько регионов сразу
   const downloadMultipleRegions = useCallback(async (regionIds: string[]) => {
     for (const regionId of regionIds) {
       if (!await isDownloaded(regionId)) {
@@ -470,7 +468,6 @@ export const useOfflineMaps = () => {
     }
   }, [downloadMap, isDownloaded]);
 
-  // Получить общий размер скачанных регионов
   const getTotalDownloadedSize = useCallback(async (): Promise<number> => {
     const downloaded = await getDownloadedRegions();
     let totalSize = 0;

@@ -1,4 +1,3 @@
-// components/DownloadProgress.tsx
 import React from 'react';
 import { View, Text, StyleSheet, Modal } from 'react-native';
 import { DownloadProgress } from '../services/OfflineTileService';

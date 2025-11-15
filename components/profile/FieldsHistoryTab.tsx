@@ -1,4 +1,3 @@
-// components/profile/FieldsHistoryTab.tsx
 import React from 'react';
 import {
   View,

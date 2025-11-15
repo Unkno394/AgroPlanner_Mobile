@@ -1,4 +1,4 @@
-// app/(tabs)/map/index.tsx
+
 import React, { useEffect, useState } from 'react';
 import { 
   View, 
@@ -18,7 +18,6 @@ import { OfflineMapModal } from '../../../components/OfflineMapModal';
 import { useOfflineMaps } from '../../../hooks/useOfflineMaps';
 import { useRouter } from 'expo-router';
 
-// Цвета темы
 const COLORS = {
   dark: {
     primary: '#172B3E',
@@ -41,7 +40,6 @@ const COLORS = {
 
 const theme = COLORS.dark;
 
-// Моковые данные для демонстрации
 const MOCK_FIELDS = [
   {
     id: '1',
@@ -65,8 +63,11 @@ const MOCK_FIELDS = [
   }
 ];
 
-// Простой компонент для демонстрации
-const SimpleInfoTab = ({ fieldData, onDownloadMap }: { fieldData: any, onDownloadMap: () => void }) => {
+const SimpleInfoTab = ({ fieldData, onDownloadMap, onEditField }: { 
+  fieldData: any, 
+  onDownloadMap: () => void,
+  onEditField: () => void 
+}) => {
   if (!fieldData) {
     return (
       <View style={simpleStyles.container}>
@@ -114,16 +115,25 @@ const SimpleInfoTab = ({ fieldData, onDownloadMap }: { fieldData: any, onDownloa
         </View>
       )}
 
-      {/* Кнопка для скачивания карты региона */}
-      {fieldData.region && (
+      <View style={simpleStyles.actionsContainer}>
         <TouchableOpacity 
-          style={simpleStyles.downloadMapButton}
-          onPress={onDownloadMap}
+          style={[simpleStyles.editButton, { backgroundColor: theme.warning }]}
+          onPress={onEditField}
         >
-          <Icon name="download" size={20} color={theme.text} />
-          <Text style={simpleStyles.downloadMapText}>Скачать карту региона</Text>
+          <Icon name="pencil" size={20} color={theme.text} />
+          <Text style={simpleStyles.editButtonText}>Редактировать</Text>
         </TouchableOpacity>
-      )}
+
+        {fieldData.region && (
+          <TouchableOpacity 
+            style={[simpleStyles.downloadMapButton, { backgroundColor: theme.info }]}
+            onPress={onDownloadMap}
+          >
+            <Icon name="download" size={20} color={theme.text} />
+            <Text style={simpleStyles.downloadMapText}>Скачать карту региона</Text>
+          </TouchableOpacity>
+        )}
+      </View>
     </ScrollView>
   );
 };
@@ -165,6 +175,24 @@ const SimpleFieldsTab = ({ fields, onFieldSelect, onNewField, onOpenOfflineMaps 
           </TouchableOpacity>
         ))}
       </ScrollView>
+
+      <View style={simpleStyles.actionsContainer}>
+        <TouchableOpacity 
+          style={[simpleStyles.newFieldButton, { backgroundColor: theme.success }]}
+          onPress={onNewField}
+        >
+          <Icon name="plus" size={20} color={theme.text} />
+          <Text style={simpleStyles.newFieldText}>Новое поле</Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity 
+          style={[simpleStyles.offlineMapsButton, { backgroundColor: theme.info }]}
+          onPress={onOpenOfflineMaps}
+        >
+          <Icon name="map" size={20} color={theme.text} />
+          <Text style={simpleStyles.offlineMapsText}>Оффлайн карты</Text>
+        </TouchableOpacity>
+      </View>
     </View>
   );
 };
@@ -175,9 +203,8 @@ export default function MapScreen() {
   const [showBottomSheet, setShowBottomSheet] = useState(true);
   const [bottomSheetTab, setBottomSheetTab] = useState('info');
   const [bottomSheetExpanded, setBottomSheetExpanded] = useState(false);
-  const [showDownloadModal, setShowDownloadModal] = useState(false); // Управление модалкой здесь
-  
-  // Хук для рисования полей
+  const [showDownloadModal, setShowDownloadModal] = useState(false);
+  const [showEditModal, setShowEditModal] = useState(false); 
   const {
     drawingState,
     shapes,
@@ -191,10 +218,10 @@ export default function MapScreen() {
     clearAllShapes,
     resetCurrentShape,
     saveField,
-    closeFieldModal
+    closeFieldModal,
+    updateField
   } = useMapDrawing();
 
-  // Хук для оффлайн карт
   const {
     regions,
     downloadingRegion,
@@ -224,19 +251,30 @@ export default function MapScreen() {
 
   const handleSaveField = (fieldData: any) => {
     console.log('💾 Saving field:', fieldData.name);
-    
-    // Сохраняем поле
+
     saveField(fieldData);
     setSelectedField(fieldData);
     setShowBottomSheet(true);
     setBottomSheetTab('info');
     
-    // Предлагаем скачать карту региона после сохранения поля
     if (fieldData.coordinates) {
       console.log('📍 Field coordinates:', fieldData.coordinates);
-      // Просто открываем модалку оффлайн карт
       setShowDownloadModal(true);
     }
+  };
+
+  const handleUpdateField = (updatedFieldData: any) => {
+    console.log('✏️ Updating field:', updatedFieldData.name);
+
+    if (updateField) {
+      updateField(selectedField.id, updatedFieldData);
+    } else {
+
+      saveField(updatedFieldData);
+    }
+    
+    setSelectedField(updatedFieldData);
+    setShowEditModal(false);
   };
 
   const handleProfilePress = () => {
@@ -248,13 +286,17 @@ export default function MapScreen() {
     setBottomSheetTab('info');
   };
 
-  // Обработчик скачивания карты региона
+  const handleEditField = () => {
+    if (selectedField) {
+      setShowEditModal(true);
+    }
+  };
+
   const handleDownloadMap = (regionId: string) => {
-    console.log('📥 Downloading map for region:', regionId);
+    console.log(' Downloading map for region:', regionId);
     downloadMap(regionId);
   };
 
-  // Обработчик для кнопки в информации о поле
   const handleDownloadMapForCurrentField = () => {
     if (selectedField?.region) {
       const region = regions.find(r => 
@@ -263,18 +305,19 @@ export default function MapScreen() {
       if (region) {
         handleDownloadMap(region.id);
       } else {
-        // Если регион не найден, открываем общую модалку
         setShowDownloadModal(true);
       }
     }
   };
 
-  // Закрытие модалки оффлайн карт
   const handleCloseOfflineModal = () => {
     setShowDownloadModal(false);
   };
 
-  // Открытие модалки оффлайн карт вручную
+  const handleCloseEditModal = () => {
+    setShowEditModal(false);
+  };
+
   const handleOpenOfflineMaps = () => {
     setShowDownloadModal(true);
   };
@@ -286,6 +329,7 @@ export default function MapScreen() {
           <SimpleInfoTab 
             fieldData={selectedField} 
             onDownloadMap={handleDownloadMapForCurrentField}
+            onEditField={handleEditField}
           />
         );
       case 'fields':
@@ -310,7 +354,6 @@ export default function MapScreen() {
         barStyle="light-content"
       />
 
-      {/* Карта */}
       <View style={styles.mapContainer}>
         <MapContainer
           drawingState={drawingState}
@@ -359,7 +402,6 @@ export default function MapScreen() {
             )}
           </TouchableOpacity>
 
-          {/* Кнопка оффлайн карт */}
           <TouchableOpacity 
             style={[styles.offlineButton, { backgroundColor: theme.profileBackground }]}
             onPress={handleOpenOfflineMaps}
@@ -368,7 +410,6 @@ export default function MapScreen() {
           </TouchableOpacity>
         </View>
 
-        {/* Статус-бар рисования */}
         {drawingState.drawingMode && (
           <View style={[styles.statusBar, { 
             backgroundColor: theme.statusBackground,
@@ -401,7 +442,6 @@ export default function MapScreen() {
         )}
       </View>
 
-      {/* Bottom Sheet */}
       <BottomSheet
         isVisible={showBottomSheet}
         expanded={bottomSheetExpanded}
@@ -456,7 +496,6 @@ export default function MapScreen() {
         </View>
       </BottomSheet>
 
-      {/* Модальное окно для создания поля */}
       <FieldModal
         visible={showFieldModal}
         onClose={closeFieldModal}
@@ -466,7 +505,16 @@ export default function MapScreen() {
         region={detectedRegion}
       />
 
-      {/* Модальное окно оффлайн карт */}
+      <FieldModal
+        visible={showEditModal}
+        onClose={handleCloseEditModal}
+        onSave={handleUpdateField}
+        points={selectedField?.coordinates ? [selectedField.coordinates] : []}
+        polygon={selectedField?.coordinates ? [selectedField.coordinates] : []}
+        region={selectedField?.region}
+        fieldData={selectedField}
+        isEdit={true} 
+      />
       <OfflineMapModal
         visible={showDownloadModal}
         onClose={handleCloseOfflineModal}
@@ -677,11 +725,27 @@ const simpleStyles = StyleSheet.create({
     color: '#10B981',
     marginLeft: 6,
   },
+  actionsContainer: {
+    gap: 12,
+  },
+  editButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 20,
+    paddingVertical: 12,
+    borderRadius: 12,
+    gap: 8,
+  },
+  editButtonText: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: theme.text,
+  },
   downloadMapButton: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: theme.info,
     paddingHorizontal: 20,
     paddingVertical: 12,
     borderRadius: 12,
@@ -728,14 +792,10 @@ const simpleStyles = StyleSheet.create({
     fontSize: 12,
     fontWeight: '600',
   },
-  actionsContainer: {
-    gap: 12,
-  },
   newFieldButton: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: theme.success,
     paddingHorizontal: 20,
     paddingVertical: 12,
     borderRadius: 12,
@@ -750,7 +810,6 @@ const simpleStyles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: theme.info,
     paddingHorizontal: 20,
     paddingVertical: 12,
     borderRadius: 12,

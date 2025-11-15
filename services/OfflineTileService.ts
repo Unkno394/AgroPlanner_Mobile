@@ -1,4 +1,3 @@
-// services/OfflineTileService.ts
 import * as FileSystem from 'expo-file-system/legacy';
 import { Platform } from "react-native";
 
@@ -88,16 +87,15 @@ export class OfflineTileService {
 
     for (let i = 0; i < alternatives.length; i++) {
       try {
-        console.log(`🔄 Attempt ${attempt}.${i + 1}: Trying alternative source`);
+        console.log(`Attempt ${attempt}.${i + 1}: Trying alternative source`);
         await this.downloadWithTimeout(alternatives[i], tile.fileUri, 8000);
         
         const fileInfo = await FileSystem.getInfoAsync(tile.fileUri);
         if (fileInfo.exists && fileInfo.size > 1000) {
-          console.log(`✅ Alternative source succeeded`);
+          console.log(`Alternative source succeeded`);
           return true;
         }
       } catch (err) {
-        // Продолжаем пробовать следующие альтернативы
       }
     }
     return false;
@@ -115,7 +113,6 @@ export class OfflineTileService {
       tileCount += (xEnd - xStart + 1) * (yEnd - yStart + 1);
     }
 
-    // Средний размер тайла OSM ~7KB
     const estimatedSizeMB = Math.round((tileCount * 7) / 1024);
     
     return { tileCount, estimatedSizeMB };
@@ -133,21 +130,18 @@ export class OfflineTileService {
   this.currentDownloadRegion = region.id;
 
   try {
-    console.log(`📥 Starting download: ${region.name}`);
+    console.log(`Starting download: ${region.name}`);
     await this.initialize();
 
-    // Рассчитываем размер региона
     const { tileCount, estimatedSizeMB } = await this.calculateRegionSize(region);
     console.log(`🔹 Region stats: ${tileCount} tiles, ~${estimatedSizeMB} MB`);
 
-    // Ограничиваем для демонстрации
     const MAX_TILES = 500;
     const shouldLimit = tileCount > MAX_TILES;
     const targetTileCount = shouldLimit ? MAX_TILES : tileCount;
 
     console.log(`🔹 Downloading ${targetTileCount} tiles${shouldLimit ? ' (limited)' : ''}`);
 
-    // Собираем тайлы для загрузки
     const tiles: { z: number; x: number; y: number; url: string; fileUri: string }[] = [];
     let collected = 0;
 
@@ -184,17 +178,13 @@ export class OfflineTileService {
         const globalIndex = batchStart + tileIndex + 1;
 
         try {
-          // Создаем директорию если нужно
           const dirPath = tile.fileUri.substring(0, tile.fileUri.lastIndexOf("/"));
           const dirInfo = await FileSystem.getInfoAsync(dirPath);
           if (!dirInfo.exists) {
             await FileSystem.makeDirectoryAsync(dirPath, { intermediates: true });
           }
-
-          // Загружаем тайл
           await this.downloadWithTimeout(tile.url, tile.fileUri, 12000);
 
-          // Проверяем результат
           const fileInfo = await FileSystem.getInfoAsync(tile.fileUri);
           if (fileInfo.exists && fileInfo.size > 1000) {
             downloaded++;
@@ -203,7 +193,6 @@ export class OfflineTileService {
             throw new Error('File too small or missing');
           }
         } catch (error) {
-          // Пробуем альтернативные источники
           const altSuccess = await this.tryAlternativeSource(tile, globalIndex);
           if (altSuccess) {
             downloaded++;
@@ -218,7 +207,6 @@ export class OfflineTileService {
       const batchResults = await Promise.all(batchPromises);
       const batchSuccessCount = batchResults.filter(Boolean).length;
 
-      // Обновляем прогресс
       const progress: DownloadProgress = {
         downloaded,
         total: tiles.length,
@@ -230,11 +218,10 @@ export class OfflineTileService {
 
       onProgress(progress);
 
-      // ИСПРАВЛЕННОЕ ЛОГИРОВАНИЕ - используем progress.percentage вместо [object Object]
       console.log(
         `📊 Batch ${batchIndex + 1}/${totalBatches}: ` +
         `${batchSuccessCount}/${BATCH_SIZE} tiles, ` +
-        `Total: ${downloaded}✅ ${failed}❌ (${progress.percentage}%)`
+        `Total: ${downloaded} ${failed} (${progress.percentage}%)`
       );
 
       // Пауза между батчами
@@ -243,10 +230,9 @@ export class OfflineTileService {
       }
     }
 
-    console.log(`🎉 Download completed: ${region.name}`);
-    console.log(`📊 Final: ${downloaded}✅ ${failed}❌ out of ${tiles.length} tiles`);
+    console.log(` Download completed: ${region.name}`);
+    console.log(`Final: ${downloaded}${failed}out of ${tiles.length} tiles`);
 
-    // Сохраняем метаданные региона
     await this.saveRegionMetadata(region, {
       downloadedTiles: downloaded,
       failedTiles: failed,
@@ -256,7 +242,7 @@ export class OfflineTileService {
     });
 
   } catch (error) {
-    console.error('❌ Download failed:', error);
+    console.error(' Download failed:', error);
     throw error;
   } finally {
     this.isDownloading = false;
@@ -309,7 +295,7 @@ export class OfflineTileService {
     
     if (info.exists) {
       await FileSystem.deleteAsync(dir, { idempotent: true });
-      console.log(`🗑️ Deleted region: ${regionId}`);
+      console.log(` Deleted region: ${regionId}`);
     }
   }
 
@@ -325,7 +311,6 @@ export class OfflineTileService {
         const info = await FileSystem.getInfoAsync(itemPath);
         
         if (info.exists && info.isDirectory) {
-          // Проверяем есть ли метаданные
           const metadata = await this.getRegionMetadata(item);
           if (metadata) {
             regions.push(item);

@@ -1,4 +1,3 @@
-// components/profile/ProfileInfoTab.tsx
 import React, { useState } from 'react';
 import {
   View,

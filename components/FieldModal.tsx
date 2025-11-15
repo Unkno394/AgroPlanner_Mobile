@@ -24,7 +24,6 @@ interface FieldModalProps {
   region?: string;
 }
 
-// Упрощенные списки для выбора
 const SOIL_TYPES = [
   'Чернозем', 'Суглинок', 'Супесь', 'Песчаная', 'Глинистая',
   'Торфяная', 'Дерново-подзолистая', 'Серая лесная', 'Каштановая'
@@ -39,7 +38,6 @@ const FERTILIZER_TYPES = [
   'Азотные', 'Фосфорные', 'Калийные', 'Органические', 'Комплексные'
 ];
 
-// Список регионов
 const REGIONS = [
   "Алтайский край",
   "Амурская обл.",
@@ -128,9 +126,7 @@ const REGIONS = [
   "город федерального значения Севастополь"
 ];
 
-// Цвета темы
 const COLORS = {
-  // Темная тема (по умолчанию)
   dark: {
     primary: '#172B3E',
     secondary: '#0F1F2E',
@@ -145,7 +141,7 @@ const COLORS = {
     error: '#EF4444',
     info: '#3B82F6'
   },
-  // Светлая тема (для будущего использования)
+
   light: {
     primary: '#3B82F6',
     secondary: '#F8FAFC',
@@ -162,7 +158,6 @@ const COLORS = {
   }
 };
 
-// Используем темную тему по умолчанию
 const theme = COLORS.dark;
 
 export const FieldModal: React.FC<FieldModalProps> = ({
@@ -208,7 +203,6 @@ export const FieldModal: React.FC<FieldModalProps> = ({
 
   useEffect(() => {
     if (visible && points.length >= 3) {
-      // Инициализируем длины сегментов
       const initialSegments = points.map((point, index) => {
         const nextIndex = (index + 1) % points.length;
         const segmentName = `${point.name || `Т${index + 1}`}-${points[nextIndex].name || `Т${nextIndex + 1}`}`;
@@ -220,7 +214,6 @@ export const FieldModal: React.FC<FieldModalProps> = ({
       
       setManualSegmentLengths(initialSegments);
       
-      // Рассчитываем приблизительную площадь
       const area = calculateApproximateArea(points);
       
       setFormData(prev => ({
@@ -258,7 +251,6 @@ export const FieldModal: React.FC<FieldModalProps> = ({
     
     setManualSegmentLengths(updatedSegments);
     
-    // Пересчитываем площадь при изменении длин сторон
     const newArea = calculateAreaWithSides(points, updatedSegments.map(s => parseInt(s.length) || 100));
     
     setFormData(prev => ({
@@ -395,7 +387,6 @@ export const FieldModal: React.FC<FieldModalProps> = ({
         style={[styles.container, { backgroundColor: theme.background }]}
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       >
-        {/* Header */}
         <View style={[styles.header, { backgroundColor: theme.primary, borderBottomColor: theme.border }]}>
           <View style={styles.headerContent}>
             <Text style={[styles.title, { color: theme.text }]}>Создание нового поля</Text>
@@ -403,7 +394,6 @@ export const FieldModal: React.FC<FieldModalProps> = ({
         </View>
 
         <ScrollView style={styles.content} showsVerticalScrollIndicator={false}>
-          {/* Основная информация */}
           <View style={styles.section}>
             <Text style={[styles.sectionTitle, { color: theme.text }]}>Основная информация</Text>
             
@@ -498,7 +488,6 @@ export const FieldModal: React.FC<FieldModalProps> = ({
             </View>
           </View>
 
-          {/* Статус поля и культура */}
           <View style={styles.section}>
             <Text style={[styles.sectionTitle, { color: theme.text }]}>Статус поля</Text>
             <View style={[styles.switchContainer, { backgroundColor: theme.inputBackground, borderColor: theme.border }]}>
@@ -533,7 +522,6 @@ export const FieldModal: React.FC<FieldModalProps> = ({
             )}
           </View>
 
-          {/* Тип почвы */}
           <View style={styles.section}>
             <Text style={[styles.sectionTitle, { color: theme.text }]}>Тип почвы</Text>
             <View style={styles.formGroup}>
@@ -575,7 +563,6 @@ export const FieldModal: React.FC<FieldModalProps> = ({
             </View>
           </View>
 
-          {/* Длины сторон */}
           <View style={styles.section}>
             <View style={styles.sectionHeader}>
               <Text style={[styles.sectionTitle, { color: theme.text }]}>Геометрия поля</Text>
@@ -613,7 +600,6 @@ export const FieldModal: React.FC<FieldModalProps> = ({
             </View>
           </View>
 
-          {/* Планируемые работы */}
           <View style={styles.section}>
             <View style={styles.sectionHeader}>
               <Text style={[styles.sectionTitle, { color: theme.text }]}>Планируемые работы</Text>
@@ -725,7 +711,6 @@ export const FieldModal: React.FC<FieldModalProps> = ({
             ))}
           </View>
 
-          {/* Удобрения */}
           <View style={styles.section}>
             <View style={styles.sectionHeader}>
               <Text style={[styles.sectionTitle, { color: theme.text }]}>Удобрения</Text>
@@ -886,7 +871,6 @@ export const FieldModal: React.FC<FieldModalProps> = ({
             ))}
           </View>
 
-          {/* Заметки */}
           <View style={styles.section}>
             <Text style={[styles.sectionTitle, { color: theme.text }]}>Заметки</Text>
             <TextInput
@@ -904,7 +888,6 @@ export const FieldModal: React.FC<FieldModalProps> = ({
             />
           </View>
 
-          {/* Кнопки действий */}
           <View style={styles.buttonContainer}>
             <TouchableOpacity 
               style={[styles.cancelButton, { 

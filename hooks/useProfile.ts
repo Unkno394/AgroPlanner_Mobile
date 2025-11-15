@@ -3,7 +3,6 @@ import { UserProfile, FieldHistory, ProfileUpdateData, SecurityUpdateData } from
 import { Alert } from 'react-native';
 
 export const useProfile = () => {
-  // Мок данные пользователя
   const [user, setUser] = useState<UserProfile>({
     id: '1',
     username: 'Фермер Иван',
@@ -59,13 +58,13 @@ export const useProfile = () => {
 
   const updateSecurity = useCallback(async (data: SecurityUpdateData) => {
     try {
-      // Здесь была бы логика обновления пароля/email на сервере
+
       if (data.newPassword && data.currentPassword) {
-        // Проверка текущего пароля и установка нового
+
         console.log('Пароль изменен');
       }
       if (data.newEmail && data.currentEmailPassword) {
-        // Проверка пароля и смена email
+
         setUser(prev => ({
           ...prev,
           email: data.newEmail!

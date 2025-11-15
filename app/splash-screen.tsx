@@ -20,14 +20,13 @@ const SplashScreenComponent: React.FC<SplashScreenProps> = ({ onAnimationComplet
     console.log("Text length:", fullText.length);
     console.log("Characters:", Array.from(fullText));
 
-    // Анимация появления иконки
     Animated.timing(iconOpacity, {
       toValue: 1,
       duration: 1000,
       useNativeDriver: true,
     }).start();
 
-    // Тайпинг-анимация текста
+
     const delayTimer = setTimeout(() => {
       let index = 0;
       
@@ -35,7 +34,6 @@ const SplashScreenComponent: React.FC<SplashScreenProps> = ({ onAnimationComplet
         console.log(`Typing character ${index}: '${fullText[index]}'`);
         
         if (index < fullText.length) {
-          // Используем Array.from для корректной работы с юникод символами
           const newText = Array.from(fullText).slice(0, index + 1).join('');
           setDisplayedText(newText);
           index++;
@@ -104,7 +102,7 @@ const styles = StyleSheet.create({
     fontFamily: "Montserrat-SemiBold",
     minHeight: 50,
     textAlign: 'center',
-    includeFontPadding: false, // Добавляем это свойство
+    includeFontPadding: false,
   },
 });
 

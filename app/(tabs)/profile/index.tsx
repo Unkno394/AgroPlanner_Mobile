@@ -1,4 +1,3 @@
-// app/(tabs)/profile/index.tsx
 import React, { useState } from 'react';
 import {
   View,
@@ -315,7 +314,7 @@ tabContainer: {
     borderRadius: 20,
     flex: 1,
     marginHorizontal: 4,
-    gap: 6, // Добавляем отступ между иконкой и текстом
+    gap: 6,
   },
   activeTab: {
     backgroundColor: 'rgba(59, 130, 246, 0.1)',
@@ -323,7 +322,6 @@ tabContainer: {
   tabText: {
     fontSize: 12,
     fontWeight: '500',
-    // Убираем marginTop, так как теперь используем flexDirection: 'row'
   },
   content: {
     flex: 1,

@@ -20,11 +20,9 @@ export const useFieldArea = ({ points, sides }: UseFieldAreaProps) => {
 };
 
 const calculatePolygonArea = (points: LLPoint[], sides: number[]): number => {
-  // Упрощенный расчет площади через длины сторон
-  // Для более точного расчета нужны координаты
+
   if (points.length < 3) return 0;
-  
-  // Используем формулу для многоугольника
+
   let area = 0;
   const n = points.length;
   
@@ -36,6 +34,6 @@ const calculatePolygonArea = (points: LLPoint[], sides: number[]): number => {
   
   area = Math.abs(area) / 2;
   
-  // Конвертация в гектары (упрощенно)
-  return area * 10000; // Более точная конвертация требует сложных вычислений
+
+  return area * 10000;
 };

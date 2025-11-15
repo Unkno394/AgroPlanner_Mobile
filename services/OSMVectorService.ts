@@ -27,19 +27,17 @@ export class OSMVectorService {
     this.baseDir = FileSystem.documentDirectory + "vector-maps/";
   }
 
-  /** Ensure directory exists */
   async initialize() {
     const dir = await FileSystem.getInfoAsync(this.baseDir);
 
     if (!dir.exists) {
       await FileSystem.makeDirectoryAsync(this.baseDir, { intermediates: true });
-      console.log("📁 Vector maps directory created");
+      console.log("Vector maps directory created");
     } else {
-      console.log("📁 Vector maps directory exists");
+      console.log("Vector maps directory exists");
     }
   }
 
-  /** Build Overpass query */
   private buildOverpass(bounds: VectorMapRegion["bounds"]) {
     const { north, south, east, west } = bounds;
     return `
@@ -57,7 +55,6 @@ export class OSMVectorService {
     `.replace(/\s+/g, " ");
   }
 
-  /** Download OSM vector region */
   async download(region: VectorMapRegion, onProgress: (p: number) => void) {
     await this.initialize();
 
@@ -67,7 +64,7 @@ export class OSMVectorService {
       "https://overpass-api.de/api/interpreter?data=" +
       encodeURIComponent(query);
 
-    console.log("📥 Downloading:", region.name);
+    console.log("Downloading:", region.name);
 
     onProgress(5);
 
@@ -80,12 +77,11 @@ export class OSMVectorService {
     }
 
     onProgress(100);
-    console.log("✅ Vector downloaded:", fileUri);
+    console.log("Vector downloaded:", fileUri);
 
     return fileUri;
   }
 
-  /** Check if file exists */
   async exists(regionId: string) {
     const uri = this.baseDir + regionId + ".osm";
     const info = await FileSystem.getInfoAsync(uri);
@@ -95,7 +91,7 @@ export class OSMVectorService {
   async delete(regionId: string) {
     const uri = this.baseDir + regionId + ".osm";
     await FileSystem.deleteAsync(uri, { idempotent: true });
-    console.log("🗑️ Deleted:", regionId);
+    console.log(" Deleted:", regionId);
   }
 
   async read(regionId: string) {

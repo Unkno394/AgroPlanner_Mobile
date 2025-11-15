@@ -1,4 +1,4 @@
-// hooks/useMapDrawing.ts
+
 import { useState, useRef, useCallback } from 'react';
 import { useOfflineMaps } from './useOfflineMaps';
 
@@ -14,7 +14,6 @@ export const useMapDrawing = () => {
   const [completedShape, setCompletedShape] = useState(null);
   const [detectedRegion, setDetectedRegion] = useState('');
   
-  // Интеграция с оффлайн картами
   const {
     suggestRegionDownload,
     showDownloadModal,
@@ -34,7 +33,6 @@ export const useMapDrawing = () => {
       setCompletedShape([...drawingState.currentPoints]);
       setShowFieldModal(true);
       
-      // Определяем регион по координатам поля
       const centerPoint = calculateCenter(drawingState.currentPoints);
       detectRegion(centerPoint);
     }
@@ -76,37 +74,36 @@ export const useMapDrawing = () => {
   const detectRegion = (centerPoint) => {
     if (!centerPoint) return;
     
-    // Простое определение региона по координатам
+
     let regionName = '';
     
-    // Московская область
+    
     if (centerPoint.lat > 54.5 && centerPoint.lat < 56.5 && 
         centerPoint.lng > 35.5 && centerPoint.lng < 39.0) {
       regionName = 'Московская область';
     }
-    // Ленинградская область
+
     else if (centerPoint.lat > 58.5 && centerPoint.lat < 61.5 && 
              centerPoint.lng > 28.0 && centerPoint.lng < 35.0) {
       regionName = 'Ленинградская область';
     }
-    // Краснодарский край
+
     else if (centerPoint.lat > 44.0 && centerPoint.lat < 46.5 && 
              centerPoint.lng > 37.0 && centerPoint.lng < 41.0) {
       regionName = 'Краснодарский край';
     }
-    // Ростовская область
+
     else if (centerPoint.lat > 46.0 && centerPoint.lat < 49.0 && 
              centerPoint.lng > 38.0 && centerPoint.lng < 43.0) {
       regionName = 'Ростовская область';
     }
     
     setDetectedRegion(regionName);
-    
-    // Предлагаем скачать карту региона
+ 
     if (regionName) {
       setTimeout(() => {
         suggestRegionDownload(regionName, centerPoint);
-      }, 1000); // Задержка чтобы показать после сохранения поля
+      }, 1000); 
     }
   };
 

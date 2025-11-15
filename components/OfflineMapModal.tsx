@@ -1,4 +1,3 @@
-// OfflineMapModal.tsx
 import React, { useState, useEffect } from "react";
 import { Modal, View, Text, TouchableOpacity, ScrollView, StyleSheet, StatusBar, Platform } from "react-native";
 import { Download, X, CheckCircle, Trash2 } from "lucide-react-native";
@@ -10,9 +9,8 @@ interface OfflineMapModalProps {
   onClose: () => void;
 }
 
-// Цвета темы
 const COLORS = {
-  // Темная тема (по умолчанию)
+
   dark: {
     primary: '#172B3E',
     secondary: '#0F1F2E',
@@ -27,7 +25,7 @@ const COLORS = {
     error: '#EF4444',
     info: '#3B82F6'
   },
-  // Светлая тема (для будущего использования)
+
   light: {
     primary: '#3B82F6',
     secondary: '#F8FAFC',
@@ -44,7 +42,6 @@ const COLORS = {
   }
 };
 
-// Используем темную тему по умолчанию
 const theme = COLORS.dark;
 
 export const OfflineMapModal: React.FC<OfflineMapModalProps> = ({ visible, onClose }) => {
@@ -61,7 +58,6 @@ export const OfflineMapModal: React.FC<OfflineMapModalProps> = ({ visible, onClo
   const [downloadedRegions, setDownloadedRegions] = useState<Set<string>>(new Set());
   const [checkingDownload, setCheckingDownload] = useState(false);
 
-  // Проверяем загруженные регионы при открытии модалки
   useEffect(() => {
     if (visible) {
       checkDownloadedRegions();
@@ -83,7 +79,6 @@ export const OfflineMapModal: React.FC<OfflineMapModalProps> = ({ visible, onClo
   const handleDownload = async (regionId: string) => {
     try {
       await downloadMap(regionId);
-      // После успешной загрузки обновляем список
       await checkDownloadedRegions();
     } catch (error) {
       console.error('Download failed:', error);
@@ -93,7 +88,6 @@ export const OfflineMapModal: React.FC<OfflineMapModalProps> = ({ visible, onClo
   const handleDelete = async (regionId: string) => {
     try {
       await deleteMap(regionId);
-      // После удаления обновляем список
       setDownloadedRegions(prev => {
         const newSet = new Set(prev);
         newSet.delete(regionId);
@@ -244,7 +238,6 @@ export const OfflineMapModal: React.FC<OfflineMapModalProps> = ({ visible, onClo
             </Text>
           </View>
           
-          {/* Добавляем отступ снизу для системной навигации */}
           <View style={styles.bottomSpacer} />
         </ScrollView>
       </View>

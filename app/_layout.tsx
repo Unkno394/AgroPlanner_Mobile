@@ -1,4 +1,3 @@
-// app/_layout.tsx
 import { DarkTheme, DefaultTheme, ThemeProvider } from '@react-navigation/native';
 import { ThemeProviderCustom } from '../constants/ThemeContext';
 import { useFonts } from 'expo-font';

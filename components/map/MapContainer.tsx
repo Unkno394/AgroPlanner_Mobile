@@ -1,4 +1,3 @@
-// components/map/MapContainer.tsx
 import React, { useRef, useEffect, useState } from 'react';
 import { WebView } from 'react-native-webview';
 import { View, StyleSheet, Alert } from 'react-native';
@@ -22,7 +21,7 @@ const MapContainer: React.FC<MapContainerProps> = ({
   const { 
     tileService, 
     getDownloadedRegions, 
-    regions // Получаем regions из хука здесь
+    regions 
   } = useOfflineMaps();
   const [downloadedRegions, setDownloadedRegions] = useState<string[]>([]);
   const [isUsingOffline, setIsUsingOffline] = useState(false);
@@ -32,7 +31,6 @@ const MapContainer: React.FC<MapContainerProps> = ({
     zoom: number;
   } | null>(null);
 
-  // HTML с интеллектуальной загрузкой оффлайн тайлов
   const mapHtml = `
 <!DOCTYPE html>
 <html>
@@ -61,7 +59,6 @@ const MapContainer: React.FC<MapContainerProps> = ({
             display: none !important; 
         }
         
-        /* Стили для рисования */
         .drawing-polygon {
             stroke: #3182ce;
             stroke-width: 3;
@@ -84,7 +81,6 @@ const MapContainer: React.FC<MapContainerProps> = ({
             box-shadow: 0 2px 4px rgba(0,0,0,0.3);
         }
         
-        /* Индикаторы режима */
         .map-indicator {
             position: absolute;
             top: 10px;
@@ -132,7 +128,7 @@ const MapContainer: React.FC<MapContainerProps> = ({
         let currentZoom = 10;
         
         function initMap() {
-            console.log('🗺️ Initializing map...');
+            console.log('Initializing map...');
             
             map = L.map('map', {
                 zoomControl: false,
@@ -142,7 +138,6 @@ const MapContainer: React.FC<MapContainerProps> = ({
                 zoomAnimation: true
             }).setView([55.7558, 37.6173], 10);
             
-            // Онлайн слой по умолчанию
             onlineLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
                 attribution: '',
                 maxZoom: 19,
@@ -151,7 +146,6 @@ const MapContainer: React.FC<MapContainerProps> = ({
             
             updateIndicator('online');
             
-            // События карты
             map.on('click', function(e) {
                 window.ReactNativeWebView.postMessage(
                     JSON.stringify({
@@ -183,13 +177,11 @@ const MapContainer: React.FC<MapContainerProps> = ({
                 );
             });
             
-            // Сохраняем начальные границы
             currentBounds = map.getBounds();
             currentZoom = map.getZoom();
             
-            console.log('✅ Map initialized successfully');
+            console.log('Map initialized successfully');
             
-            // Сообщаем React Native что карта готова
             window.ReactNativeWebView.postMessage(
                 JSON.stringify({
                     type: 'mapReady'
@@ -221,17 +213,14 @@ const MapContainer: React.FC<MapContainerProps> = ({
             }
         }
         
-        // Загрузка оффлайн региона (гибридный режим - поверх онлайн)
         function loadOfflineRegion(regionId) {
-            console.log('🔄 Loading offline region:', regionId);
-            
-            // Проверяем, не загружен ли уже этот регион
+            console.log('Loading offline region:', regionId);
+  
             if (offlineLayers.has(regionId)) {
-                console.log('ℹ️ Region already loaded:', regionId);
+                console.log('ℹRegion already loaded:', regionId);
                 return;
             }
             
-            // Создаем кастомный tile layer для оффлайн тайлов
             const offlineLayer = L.tileLayer('', {
                 maxZoom: 19,
                 minZoom: 0,
@@ -243,21 +232,17 @@ const MapContainer: React.FC<MapContainerProps> = ({
                     const x = coords.x;
                     const y = coords.y;
                     
-                    // Формируем URL для запроса тайла через React Native
                     return 'react-native://tile/' + regionId + '/' + z + '/' + x + '/' + y + '.png';
                 }
             });
             
-            // Добавляем слой поверх онлайн карты
             offlineLayer.addTo(map);
             offlineLayers.set(regionId, offlineLayer);
             
-            // Обновляем индикатор на гибридный режим
             updateIndicator('hybrid');
             
-            console.log('✅ Offline region loaded (hybrid):', regionId);
+            console.log('Offline region loaded (hybrid):', regionId);
             
-            // Сообщаем об успешной загрузке
             window.ReactNativeWebView.postMessage(
                 JSON.stringify({
                     type: 'offlineRegionLoaded',
@@ -267,7 +252,6 @@ const MapContainer: React.FC<MapContainerProps> = ({
             );
         }
         
-        // Полный переход в оффлайн режим (отключает онлайн)
         function switchToFullOfflineMode() {
             if (onlineLayer) {
                 map.removeLayer(onlineLayer);
@@ -282,8 +266,7 @@ const MapContainer: React.FC<MapContainerProps> = ({
                 })
             );
         }
-        
-        // Возврат в онлайн режим
+
         function switchToOnlineMode() {
             // Удаляем все оффлайн слои
             offlineLayers.forEach((layer, regionId) => {
@@ -320,16 +303,14 @@ const MapContainer: React.FC<MapContainerProps> = ({
                     updateIndicator('hybrid');
                 }
                 
-                console.log('🗑️ Offline region removed:', regionId);
+                console.log('Offline region removed:', regionId);
             }
         }
         
-        // Получение списка загруженных регионов
         function getLoadedOfflineRegions() {
             return Array.from(offlineLayers.keys());
         }
         
-        // Обновление точек рисования
         function updatePoints(points) {
             currentMarkers.forEach(marker => map.removeLayer(marker));
             currentMarkers = [];
@@ -378,7 +359,6 @@ const MapContainer: React.FC<MapContainerProps> = ({
             }
         }
         
-        // Обновление сохраненных полей
         function updateShapes(shapes) {
             savedPolygons.forEach(polygon => map.removeLayer(polygon));
             savedPolygons = [];
@@ -406,14 +386,12 @@ const MapContainer: React.FC<MapContainerProps> = ({
             });
         }
         
-        // Инициализация при загрузке
         document.addEventListener('DOMContentLoaded', initMap);
     </script>
 </body>
 </html>
   `;
 
-  // Проверка пересечения региона с текущим видом карты
   const checkRegionIntersection = (regionBounds: any, viewportBounds: any) => {
     return !(regionBounds.east < viewportBounds.west || 
              regionBounds.west > viewportBounds.east || 
@@ -421,7 +399,6 @@ const MapContainer: React.FC<MapContainerProps> = ({
              regionBounds.north < viewportBounds.south);
   };
 
-  // Загрузка списка регионов при монтировании
   useEffect(() => {
     loadDownloadedRegions();
   }, []);
@@ -429,18 +406,17 @@ const MapContainer: React.FC<MapContainerProps> = ({
   const loadDownloadedRegions = async () => {
     try {
       const downloaded = await getDownloadedRegions();
-      console.log('📁 Downloaded regions found:', downloaded);
+      console.log(' Downloaded regions found:', downloaded);
       setDownloadedRegions(downloaded);
     } catch (error) {
       console.error('Error loading downloaded regions:', error);
     }
   };
 
-  // Обработка сообщений от WebView
   const handleMessage = (event: any) => {
     try {
       const data = JSON.parse(event.nativeEvent.data);
-      console.log('📨 WebView message:', data.type, data);
+      console.log('WebView message:', data.type, data);
 
       switch (data.type) {
         case 'mapClick':
@@ -455,24 +431,23 @@ const MapContainer: React.FC<MapContainerProps> = ({
             bounds: data.bounds,
             zoom: data.zoom
           });
-          console.log('🗺️ Map moved, offline:', data.isOffline);
+          console.log('Map moved, offline:', data.isOffline);
           
-          // Проверяем оффлайн регионы для нового положения карты
           handleCheckOfflineRegions(data.bounds, data.zoom);
           break;
 
         case 'mapReady':
-          console.log('✅ WebView map is ready');
+          console.log('WebView map is ready');
           setWebViewReady(true);
           break;
 
         case 'offlineModeChanged':
           setIsUsingOffline(data.isOffline);
-          console.log('🔁 Offline mode:', data.isOffline);
+          console.log('Offline mode:', data.isOffline);
           break;
 
         case 'offlineRegionLoaded':
-          console.log('🎉 Offline region loaded in map:', data.regionId, 'Mode:', data.mode);
+          console.log('Offline region loaded in map:', data.regionId, 'Mode:', data.mode);
           break;
 
         default:
@@ -483,11 +458,10 @@ const MapContainer: React.FC<MapContainerProps> = ({
     }
   };
 
-  // Обработка запроса на проверку оффлайн регионов
   const handleCheckOfflineRegions = (bounds: any, zoom: number) => {
     if (downloadedRegions.length === 0 || !regions) return;
 
-    console.log('🔍 Checking offline regions for current viewport...');
+    console.log('Checking offline regions for current viewport...');
 
     const availableRegions = regions.filter(region => 
       downloadedRegions.includes(region.id) &&
@@ -497,22 +471,20 @@ const MapContainer: React.FC<MapContainerProps> = ({
     );
 
     if (availableRegions.length > 0) {
-      console.log('📍 Available offline regions for current view:', availableRegions.map(r => r.name));
+      console.log('Available offline regions for current view:', availableRegions.map(r => r.name));
       
-      // Загружаем все подходящие регионы в гибридном режиме
       availableRegions.forEach(region => {
         loadRegionToMap(region.id);
       });
     } else {
-      console.log('🌐 No offline regions available for current view - using online only');
+      console.log('No offline regions available for current view - using online only');
     }
   };
 
-  // Загрузка региона на карту
   const loadRegionToMap = (regionId: string) => {
     if (!webViewRef.current || !webViewReady) return;
 
-    console.log('🔄 Loading region to map:', regionId);
+    console.log('Loading region to map:', regionId);
 
     webViewRef.current.injectJavaScript(`
       if (typeof loadOfflineRegion === 'function') {
@@ -525,21 +497,17 @@ const MapContainer: React.FC<MapContainerProps> = ({
     `);
   };
 
-  // Обработка запросов на загрузку тайлов
   const handleShouldStartLoadWithRequest = (event: any) => {
     const { url } = event;
 
-    // Обрабатываем запросы на оффлайн тайлы
     if (url.startsWith('react-native://tile/')) {
-      // Пока просто блокируем навигацию - в будущем можно реализовать отдачу тайлов
-      console.log('🧩 Tile request intercepted (not implemented yet)');
+      console.log('Tile request intercepted (not implemented yet)');
       return false;
     }
 
     return true;
   };
 
-  // Обновление точек и фигур на карте
   useEffect(() => {
     if (webViewRef.current && webViewReady && drawingState.currentPoints) {
       const pointsData = JSON.stringify(drawingState.currentPoints);
@@ -557,15 +525,13 @@ const MapContainer: React.FC<MapContainerProps> = ({
     }
   }, [drawingState.currentPoints, shapes, webViewReady]);
 
-  // Обработка ошибок WebView
   const handleError = (syntheticEvent: any) => {
     const { nativeEvent } = syntheticEvent;
     console.warn('WebView error: ', nativeEvent);
   };
 
-  // Обработка загрузки WebView
   const handleLoadEnd = () => {
-    console.log('🗺️ WebView loaded successfully');
+    console.log('WebView loaded successfully');
   };
 
   return (

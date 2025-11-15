@@ -1,11 +1,9 @@
-// components/BottomSheet.tsx
-
 import React, { useRef, useState, ReactNode, useEffect } from 'react';
 import { View, Animated, Dimensions, StyleSheet, PanResponder, TouchableOpacity, Easing } from 'react-native';
 
 const { height: SCREEN_HEIGHT } = Dimensions.get('window');
-const COLLAPSED_HEIGHT = SCREEN_HEIGHT * 0.15; // 15% экрана
-const EXPANDED_HEIGHT = SCREEN_HEIGHT * 0.8;   // 80% экрана
+const COLLAPSED_HEIGHT = SCREEN_HEIGHT * 0.15; 
+const EXPANDED_HEIGHT = SCREEN_HEIGHT * 0.8;   
 
 type BottomSheetProps = {
   children: ReactNode;
@@ -27,13 +25,12 @@ export const BottomSheet: React.FC<BottomSheetProps> = ({
   const [internalExpanded, setInternalExpanded] = useState(expanded);
   const animatedHeight = useRef(new Animated.Value(expanded ? EXPANDED_HEIGHT : COLLAPSED_HEIGHT)).current;
 
-  // Синхронизация с внешним состоянием
+
   useEffect(() => {
     setInternalExpanded(expanded);
     animateTo(expanded ? EXPANDED_HEIGHT : COLLAPSED_HEIGHT);
   }, [expanded]);
 
-  // Плавная анимация
   const animateTo = (toValue: number, callback?: () => void) => {
     Animated.timing(animatedHeight, {
       toValue,
@@ -43,7 +40,6 @@ export const BottomSheet: React.FC<BottomSheetProps> = ({
     }).start(callback);
   };
 
-  // Переключение между свернутым и развернутым состоянием
   const toggleExpand = () => {
     const nextExpanded = !internalExpanded;
     setInternalExpanded(nextExpanded);
@@ -54,7 +50,6 @@ export const BottomSheet: React.FC<BottomSheetProps> = ({
     });
   };
 
-  // Drag gesture - улучшенная логика
   const panResponder = useRef(
     PanResponder.create({
       onStartShouldSetPanResponder: () => true,
@@ -62,11 +57,10 @@ export const BottomSheet: React.FC<BottomSheetProps> = ({
         return Math.abs(gestureState.dy) > 5;
       },
       onPanResponderMove: (_, gestureState) => {
-        // Плавное перемещение с учетом текущего состояния
+
         const currentBaseHeight = internalExpanded ? EXPANDED_HEIGHT : COLLAPSED_HEIGHT;
         let newHeight = currentBaseHeight - gestureState.dy;
-        
-        // Ограничиваем диапазон
+
         if (newHeight > EXPANDED_HEIGHT) newHeight = EXPANDED_HEIGHT;
         if (newHeight < COLLAPSED_HEIGHT) newHeight = COLLAPSED_HEIGHT;
         
@@ -76,27 +70,21 @@ export const BottomSheet: React.FC<BottomSheetProps> = ({
         const velocity = gestureState.vy;
         const currentHeight = animatedHeight.__getValue();
         
-        // Определяем направление жеста с учетом скорости
         const isSwipingDown = gestureState.dy > 0 || velocity > 0.5;
         const isSwipingUp = gestureState.dy < -0 || velocity < -0.5;
         
-        // Пороги для переключения
         const expandThreshold = (EXPANDED_HEIGHT + COLLAPSED_HEIGHT) / 2;
         
         if (isSwipingUp && !internalExpanded) {
-          // Свайп вверх из свернутого состояния
           toggleExpand();
         } else if (isSwipingDown && internalExpanded) {
-          // Свайп вниз из развернутого состояния
           toggleExpand();
         } else {
-          // Автоматическое определение по текущей высоте
           if (currentHeight > expandThreshold && !internalExpanded) {
             toggleExpand();
           } else if (currentHeight <= expandThreshold && internalExpanded) {
             toggleExpand();
           } else {
-            // Возврат к текущему состоянию
             animateTo(internalExpanded ? EXPANDED_HEIGHT : COLLAPSED_HEIGHT);
           }
         }

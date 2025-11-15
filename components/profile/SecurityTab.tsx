@@ -1,4 +1,3 @@
-// components/profile/SecurityTab.tsx
 import React, { useState } from 'react';
 import {
   View,

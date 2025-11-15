@@ -1,50 +1,112 @@
-# Welcome to your Expo app 👋
+# AgroPlanner - Мобильное приложение для сельскохозяйственного планирования
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+![TypeScript](https://img.shields.io/badge/TypeScript-007ACC?style=for-the-badge&logo=typescript&logoColor=white)
+![React Native](https://img.shields.io/badge/React_Native-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)
+![Expo](https://img.shields.io/badge/Expo-1B1F23?style=for-the-badge&logo=expo&logoColor=white)
 
-## Get started
+## Описание проекта
 
-1. Install dependencies
+AgroPlanner - это React Native приложение для управления сельскохозяйственными полями, планирования работ и офлайн-навигации. Приложение позволяет фермерам создавать цифровые карты полей, отслеживать историю культур и управлять сельскохозяйственными операциями.
 
-   ```bash
-   npm install
-   ```
+приложение
 
-2. Start the app
+https://expo.dev/accounts/unkno394/projects/AgroPlanner/builds/6966b6fe-c40e-441b-9cba-d74f400e02bb
 
-   ```bash
-   npx expo start
-   ```
+## Основные функции
 
-In the output, you'll find options to open the app in a
+### 🗺️ Картография и управление полями
+- **Интерактивная карта** на основе Leaflet с поддержкой WebView
+- **Рисование полей** - создание полигонов путем добавления точек на карте
+- **Геометрические расчеты** - автоматический расчет площади и периметра полей
+- **Визуализация полей** - отображение созданных полей с разными стилями
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+### 📱 Офлайн-режим
+- **Загрузка карт регионов** для использования без интернета
+- **Гибридный режим** - автоматическое переключение между онлайн и офлайн картами
+- **Управление регионами** - загрузка, удаление и просмотр статуса офлайн-карт
+- **Индикация режима** - визуальное отображение текущего режима работы карты
 
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+### 👤 Профиль пользователя
+- **Управление профилем** - редактирование основной информации
+- **Безопасность** - смена пароля и email адреса
+- **История полей** - просмотр и управление созданными полями
+- **Темная тема** - поддержка светлой и темной темы оформления
 
-## Get a fresh project
+### 🏞️ Детализация полей
+- **Расширенная информация** - название, культура, тип почвы, регион
+- **Планирование работ** - добавление сельскохозяйственных операций
+- **Управление удобрениями** - отслеживание внесения удобрений
+- **Система орошения** - информация о поливных системах
 
-When you're ready, run:
+## Технический стек
 
+### Frontend
+- **React Native** - мобильная разработка
+- **TypeScript** - типизация
+- **Expo** - разработка и сборка
+- **React Navigation** - навигация
+- **Lucide React Native** - иконки
+
+### Картография
+- **Leaflet** - отображение карт
+- **WebView** - встраивание карт в React Native
+- **OpenStreetMap** - тайлы карт
+
+### Хранилище
+- **Expo FileSystem** - работа с файловой системой
+- **Офлайн-хранилище** - кэширование тайлов карт
+
+## Архитектура проекта
+
+### Основные компоненты
+
+#### Карта
+- `MapContainer.tsx` - основной контейнер карты
+- `MapControls.tsx` - элементы управления рисованием
+- `BottomSheet.tsx` - выдвижная панель информации
+
+#### Модальные окна
+- `FieldModal.tsx` - создание и редактирование полей
+- `OfflineMapModal.tsx` - управление офлайн-картами
+- `DownloadProgress.tsx` - индикатор загрузки
+
+#### Профиль
+- `ProfileInfoTab.tsx` - информация профиля
+- `SecurityTab.tsx` - настройки безопасности
+- `FieldsHistoryTab.tsx` - история полей
+
+### Кастомные хуки
+
+#### Управление картой
+- `useMapDrawing.ts` - логика рисования полей
+- `useOfflineMaps.ts` - управление офлайн-картами
+- `useProfile.ts` - данные пользователя
+
+#### Вспомогательные
+- `useFieldArea.ts` - расчет площади полей
+- `useThemeColor.ts` - управление темами
+- `useColorScheme.ts` - определение цветовой схемы
+
+## Установка и запуск
+
+### Предварительные требования
+- Node.js 16+
+- npm или yarn
+- Expo CLI
+
+### Установка зависимостей
 ```bash
-npm run reset-project
+npm install
+# или
+yarn install
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+```bash
+npx expo start
+```
 
-## Learn more
+```bash
+npx expo build:android
+npx expo build:ios
+```
 
-To learn more about developing your project with Expo, look at the following resources:
-
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
